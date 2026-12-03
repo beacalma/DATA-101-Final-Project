@@ -1,1 +1,338 @@
+# Read files
+file_name1 = 'AI students.csv'
+DF_AI = pd.read_csv(file_name1)
+
+file_name2 = 'mxmh_survey_results.csv'
+DF_mus = pd.read_csv(file_name2)
+
+file_name3 = 'EPAT_mental_health_dataset.csv'
+DF_MH = pd.read_csv(file_name3)
+
+
+# Descriptive Statistics/Value Counts of AI usage among students
+DF_AI
+DF_AI.shape
+DF_AI.describe()
+DF_AI.columns
+DF_AI.dtypes
+
+
+DF_AI['StudentLevel'].value_counts()
+DF_AI['Discipline'].value_counts()
+DF_AI['FinalOutcome'].value_counts()
+
+
+# Simple plot(s) to initial questions for AI usage among students
+
+mask = (DF_AI['StudentLevel'] == "Undergraduate")
+DF_AI = DF_AI[mask]
+
+fig = px.bar(DF_AI,
+                    x='Discipline', 
+                  title = 'Final Outcome Rates Among Undergraduate Majors', 
+                   color = 'FinalOutcome')
+
+fig.show()
+# The plot shows the distribution of final outcome rates of AI among undergraduate majors. We notice that the there seems to be a uniform distribution among the different majors in terms of what their final outcome after using AI is.
+
+
+# Descriptive Statistics/Value Counts of music habits
+DF_mus
+DF_mus.shape
+DF_mus.describe()
+DF_mus.columns
+DF_mus.dtypes
+
+
+DF_mus['Fav genre'].value_counts()
+DF_mus['Primary streaming service'].value_counts()
+
+
+# Simple plot(s) to initial questions for music habits among college-age students
+
+mask = ((DF_mus['Age'] >= 18) & (DF_mus['Age'] <= 22))
+DF_mus = DF_mus[mask]
+
+fig = px.bar(DF_mus,
+                    x='Fav genre', 
+                  title = 'Favorite Music Genres Among College-Age Students', 
+                   color = 'Primary streaming service')
+
+fig.show()
+# 
+
+
+
+DF_MH['Facial_Emotion_Label'].value_counts()
+DF_MH['Gender'].value_counts()
+
+
+
+# Descriptive Statistics/Value Counts of mental health/sleep habits
+DF_MH
+
+# Simple plot(s) to initial questions for mental health/sleep habits among college-age students
+mask = ((DF_MH['Age'] >= 18) & (DF_MH['Age'] <= 22))
+DF_MH = DF_MH[mask]
+
+fig = px.histogram(DF_MH,
+                    x='Academic_Stress_Score', 
+                  title = 'Academic Stress Scores Among College-Age Students', 
+                   color = 'Gender')
+
+fig.show()
+
+
+
+
+
+
+
+
+
+Markdown
+
+import numpy as np
+import pandas as pd
+
+import matplotlib.pyplot as plt
+import plotly.express as px
+from plotly.subplots import make_subplots
+import plotly.io as pio
+pio.renderers.default = 'notebook_connected'
+# Read files
+file_name1 = 'AI students.csv'
+DF_AI = pd.read_csv(file_name1)
+
+file_name2 = 'mxmh_survey_results.csv'
+DF_mus = pd.read_csv(file_name2)
+
+file_name3 = 'EPAT_mental_health_dataset.csv'
+DF_MH = pd.read_csv(file_name3)
+# Descriptive Statistics/Value Counts of AI usage among students
+DF_AI
+SessionID	StudentLevel	Discipline	SessionDate	SessionLengthMin	TotalPrompts	TaskType	AI_AssistanceLevel	FinalOutcome	UsedAgain	SatisfactionRating
+0	SESSION00001	Undergraduate	Computer Science	2024-11-03	31.20	11	Studying	2	Assignment Completed	True	1.0
+1	SESSION00002	Undergraduate	Psychology	2024-08-25	13.09	6	Studying	3	Assignment Completed	True	2.0
+2	SESSION00003	Undergraduate	Business	2025-01-12	19.22	5	Coding	3	Assignment Completed	True	3.3
+3	SESSION00004	Undergraduate	Computer Science	2025-05-06	3.70	1	Coding	3	Assignment Completed	True	3.5
+4	SESSION00005	Undergraduate	Psychology	2025-03-18	28.12	9	Writing	3	Assignment Completed	True	2.9
+...	...	...	...	...	...	...	...	...	...	...	...
+9995	SESSION09996	Undergraduate	Psychology	2024-07-20	28.41	5	Studying	3	Assignment Completed	True	4.2
+9996	SESSION09997	High School	Business	2024-11-11	13.98	6	Writing	5	Assignment Completed	True	5.0
+9997	SESSION09998	Undergraduate	Biology	2024-09-11	10.78	2	Studying	3	Idea Drafted	True	3.5
+9998	SESSION09999	Undergraduate	Business	2024-10-27	30.88	7	Writing	3	Assignment Completed	False	4.3
+9999	SESSION10000	Undergraduate	Math	2025-04-16	10.85	3	Writing	4	Assignment Completed	True	4.9
+10000 rows × 11 columns
+
+DF_AI.shape
+(10000, 11)
+DF_AI.describe()
+SessionLengthMin	TotalPrompts	AI_AssistanceLevel	SatisfactionRating
+count	10000.000000	10000.000000	10000.000000	10000.000000
+mean	19.846467	5.607500	3.479500	3.417780
+std	13.897302	4.648764	0.991805	1.143331
+min	0.030000	1.000000	1.000000	1.000000
+25%	9.630000	2.000000	3.000000	2.600000
+50%	16.650000	4.000000	4.000000	3.500000
+75%	26.670000	8.000000	4.000000	4.400000
+max	110.810000	39.000000	5.000000	5.000000
+DF_AI.columns
+Index(['SessionID', 'StudentLevel', 'Discipline', 'SessionDate',
+       'SessionLengthMin', 'TotalPrompts', 'TaskType', 'AI_AssistanceLevel',
+       'FinalOutcome', 'UsedAgain', 'SatisfactionRating'],
+      dtype='str')
+DF_AI.dtypes
+SessionID                 str
+StudentLevel              str
+Discipline                str
+SessionDate               str
+SessionLengthMin      float64
+TotalPrompts            int64
+TaskType                  str
+AI_AssistanceLevel      int64
+FinalOutcome              str
+UsedAgain                bool
+SatisfactionRating    float64
+dtype: object
+DF_AI['StudentLevel'].value_counts()
+StudentLevel
+Undergraduate    5978
+High School      2027
+Graduate         1995
+Name: count, dtype: int64
+DF_AI['Discipline'].value_counts()
+Discipline
+Biology             1458
+Computer Science    1445
+Engineering         1430
+Math                1422
+Psychology          1418
+History             1417
+Business            1410
+Name: count, dtype: int64
+DF_AI['FinalOutcome'].value_counts()
+FinalOutcome
+Assignment Completed    4768
+Idea Drafted            2866
+Confused                1613
+Gave Up                  753
+Name: count, dtype: int64
+# Simple plot(s) to initial questions for AI usage among students
+
+mask = (DF_AI['StudentLevel'] == "Undergraduate")
+DF_AI = DF_AI[mask]
+
+fig = px.bar(DF_AI,
+                    x='Discipline', 
+                  title = 'Final Outcome Rates Among Undergraduate Majors', 
+                   color = 'FinalOutcome')
+
+fig.show()
+
+The plot shows the distribution of final outcome rates of AI among undergraduate majors. We notice that the there seems to be a uniform distribution among the different majors in terms of what their final outcome after using AI is.
+
+# Descriptive Statistics/Value Counts of music habits
+DF_mus
+Timestamp	Age	Primary streaming service	Hours per day	While working	Instrumentalist	Composer	Fav genre	Exploratory	Foreign languages	...	Frequency [R&B]	Frequency [Rap]	Frequency [Rock]	Frequency [Video game music]	Anxiety	Depression	Insomnia	OCD	Music effects	Permissions
+0	8/27/2022 19:29:02	18.0	Spotify	3.0	Yes	Yes	Yes	Latin	Yes	Yes	...	Sometimes	Very frequently	Never	Sometimes	3.0	0.0	1.0	0.0	NaN	I understand.
+1	8/27/2022 19:57:31	63.0	Pandora	1.5	Yes	No	No	Rock	Yes	No	...	Sometimes	Rarely	Very frequently	Rarely	7.0	2.0	2.0	1.0	NaN	I understand.
+2	8/27/2022 21:28:18	18.0	Spotify	4.0	No	No	No	Video game music	No	Yes	...	Never	Rarely	Rarely	Very frequently	7.0	7.0	10.0	2.0	No effect	I understand.
+3	8/27/2022 21:40:40	61.0	YouTube Music	2.5	Yes	No	Yes	Jazz	Yes	Yes	...	Sometimes	Never	Never	Never	9.0	7.0	3.0	3.0	Improve	I understand.
+4	8/27/2022 21:54:47	18.0	Spotify	4.0	Yes	No	No	R&B	Yes	No	...	Very frequently	Very frequently	Never	Rarely	7.0	2.0	5.0	9.0	Improve	I understand.
+...	...	...	...	...	...	...	...	...	...	...	...	...	...	...	...	...	...	...	...	...	...
+731	10/30/2022 14:37:28	17.0	Spotify	2.0	Yes	Yes	No	Rock	Yes	Yes	...	Never	Rarely	Very frequently	Never	7.0	6.0	0.0	9.0	Improve	I understand.
+732	11/1/2022 22:26:42	18.0	Spotify	1.0	Yes	Yes	No	Pop	Yes	Yes	...	Never	Never	Sometimes	Sometimes	3.0	2.0	2.0	5.0	Improve	I understand.
+733	11/3/2022 23:24:38	19.0	Other streaming service	6.0	Yes	No	Yes	Rap	Yes	No	...	Sometimes	Sometimes	Rarely	Rarely	2.0	2.0	2.0	2.0	Improve	I understand.
+734	11/4/2022 17:31:47	19.0	Spotify	5.0	Yes	Yes	No	Classical	No	No	...	Never	Never	Never	Sometimes	2.0	3.0	2.0	1.0	Improve	I understand.
+735	11/9/2022 1:55:20	29.0	YouTube Music	2.0	Yes	No	No	Hip hop	Yes	Yes	...	Very frequently	Very frequently	Very frequently	Rarely	2.0	2.0	2.0	5.0	Improve	I understand.
+736 rows × 33 columns
+
+DF_mus.shape
+(736, 33)
+DF_mus.describe()
+Age	Hours per day	BPM	Anxiety	Depression	Insomnia	OCD
+count	735.000000	736.000000	6.290000e+02	736.000000	736.000000	736.000000	736.000000
+mean	25.206803	3.572758	1.589948e+06	5.837636	4.796196	3.738451	2.637228
+std	12.054970	3.028199	3.987261e+07	2.793054	3.028870	3.088689	2.842017
+min	10.000000	0.000000	0.000000e+00	0.000000	0.000000	0.000000	0.000000
+25%	18.000000	2.000000	1.000000e+02	4.000000	2.000000	1.000000	0.000000
+50%	21.000000	3.000000	1.200000e+02	6.000000	5.000000	3.000000	2.000000
+75%	28.000000	5.000000	1.440000e+02	8.000000	7.000000	6.000000	5.000000
+max	89.000000	24.000000	1.000000e+09	10.000000	10.000000	10.000000	10.000000
+DF_mus.columns
+Index(['Timestamp', 'Age', 'Primary streaming service', 'Hours per day',
+       'While working', 'Instrumentalist', 'Composer', 'Fav genre',
+       'Exploratory', 'Foreign languages', 'BPM', 'Frequency [Classical]',
+       'Frequency [Country]', 'Frequency [EDM]', 'Frequency [Folk]',
+       'Frequency [Gospel]', 'Frequency [Hip hop]', 'Frequency [Jazz]',
+       'Frequency [K pop]', 'Frequency [Latin]', 'Frequency [Lofi]',
+       'Frequency [Metal]', 'Frequency [Pop]', 'Frequency [R&B]',
+       'Frequency [Rap]', 'Frequency [Rock]', 'Frequency [Video game music]',
+       'Anxiety', 'Depression', 'Insomnia', 'OCD', 'Music effects',
+       'Permissions'],
+      dtype='str')
+DF_mus.dtypes
+Timestamp                           str
+Age                             float64
+Primary streaming service           str
+Hours per day                   float64
+While working                       str
+Instrumentalist                     str
+Composer                            str
+Fav genre                           str
+Exploratory                         str
+Foreign languages                   str
+BPM                             float64
+Frequency [Classical]               str
+Frequency [Country]                 str
+Frequency [EDM]                     str
+Frequency [Folk]                    str
+Frequency [Gospel]                  str
+Frequency [Hip hop]                 str
+Frequency [Jazz]                    str
+Frequency [K pop]                   str
+Frequency [Latin]                   str
+Frequency [Lofi]                    str
+Frequency [Metal]                   str
+Frequency [Pop]                     str
+Frequency [R&B]                     str
+Frequency [Rap]                     str
+Frequency [Rock]                    str
+Frequency [Video game music]        str
+Anxiety                         float64
+Depression                      float64
+Insomnia                        float64
+OCD                             float64
+Music effects                       str
+Permissions                         str
+dtype: object
+DF_mus['Fav genre'].value_counts()
+Fav genre
+Rock                188
+Pop                 114
+Metal                88
+Classical            53
+Video game music     44
+EDM                  37
+R&B                  35
+Hip hop              35
+Folk                 30
+K pop                26
+Country              25
+Rap                  22
+Jazz                 20
+Lofi                 10
+Gospel                6
+Latin                 3
+Name: count, dtype: int64
+DF_mus['Primary streaming service'].value_counts()
+Primary streaming service
+Spotify                              458
+YouTube Music                         94
+I do not use a streaming service.     71
+Apple Music                           51
+Other streaming service               50
+Pandora                               11
+Name: count, dtype: int64
+# Simple plot(s) to initial questions for music habits among college-age students
+
+mask = ((DF_mus['Age'] >= 18) & (DF_mus['Age'] <= 22))
+DF_mus = DF_mus[mask]
+
+fig = px.bar(DF_mus,
+                    x='Fav genre', 
+                  title = 'Favorite Music Genres Among College-Age Students', 
+                   color = 'Primary streaming service')
+
+fig.show()
+
+The plot shows the distribution of favorite music genres among college-age students. We notice that there is a high count of those favoring rock and pop, and using spotify as their streaming service.
+
+
+# Descriptive Statistics/Value Counts of mental health/sleep habits
+DF_MH
+DF_MH.shape
+DF_MH.describe()
+DF_MH.columns
+DF_MH.dtypes
+
+
+DF_MH['Facial_Emotion_Label'].value_counts()
+DF_MH['Gender'].value_counts()
+
+
+# Simple plot(s) to initial questions for mental health/sleep habits among college-age students
+mask = ((DF_MH['Age'] >= 18) & (DF_MH['Age'] <= 22))
+DF_MH = DF_MH[mask]
+
+fig = px.histogram(DF_MH,
+                    x='Academic_Stress_Score', 
+                  title = 'Academic Stress Scores Among College-Age Students', 
+                   color = 'Gender')
+
+fig.show()
+# 
+The plot shows the distribution of academic stress scores among college-age students. We notice that the there isn't an even distribution of stress, there could be an underlying factor contributing to this.
+
 
