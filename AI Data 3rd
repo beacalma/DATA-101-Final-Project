@@ -1,0 +1,47 @@
+DF_AI= pd.read_csv("AI students.csv")
+DF_AI
+df_ug = DF_AI[DF_AI['StudentLevel'] == 'Undergraduate']
+
+DF_plot = df_ug.groupby(['Discipline', 'FinalOutcome']).size().reset_index(name='count')
+
+my_categories = ['Biology', 'Business', 'Computer Science', 'Engineering',
+                 'History', 'Math', 'Psychology']
+outcome_order = ['Assignment Completed', 'Idea Drafted', 'Confused', 'Gave Up']   # top to bottom
+
+fig = px.bar(DF_plot, y='FinalOutcome', x='count',
+             color='FinalOutcome',
+             pattern_shape='FinalOutcome',
+             facet_col='Discipline',
+             facet_col_wrap=4,
+             category_orders={'Discipline': my_categories, 'FinalOutcome': outcome_order},
+             color_discrete_map={'Assignment Completed': '#2c7bb6',
+                                 'Idea Drafted': '#abd9e9',
+                                 'Confused': '#bdbdbd',
+                                 'Gave Up': '#d7191c'},
+             pattern_shape_map={'Assignment Completed': '',
+                                'Idea Drafted': '/',
+                                'Confused': '.',
+                                'Gave Up': 'x'},
+             text='count')
+
+fig.for_each_annotation(lambda a: a.update(text=a.text.split("=")[1]))
+
+fig.update_yaxes(autorange='reversed')
+
+fig.update_layout(title='How did the AI session end for each major? (Undergraduates)',
+                  xaxis_title="",
+                  yaxis_title="",
+                  template='ggplot2',
+                  autosize=False,
+                  width=1100,
+                  height=700,
+                  showlegend=False,
+                  margin=dict(b=100),
+                  annotations=list(fig.layout.annotations) + [dict(
+                      text='Source: AI_students.csv. Counts of undergraduate sessions by major.',
+                      xref='paper', yref='paper', x=0, y=-0.15,
+                      showarrow=False, xanchor='left',
+                      font=dict(size=11, color='grey'))])
+
+fig.update_traces(textposition='outside')
+fig.show()
