@@ -1,0 +1,29 @@
+# Code for question 2
+my_columns = ['Hours per day', 'Anxiety']
+DF_model = DF_mus[my_columns]
+
+DF_model.dropna(inplace=True)
+
+X = DF_model['Hours per day'].values.reshape(-1,1)
+y = DF_model['Anxiety'].values
+
+LM = LinearRegression()
+LM.fit(X,y)
+
+print("Slope:", LM.coef_)
+print("Intercept:", LM.intercept_)
+print("R-squared:", LM.score(X,y))
+
+
+
+fig = px.scatter(DF_model,
+                 x='Hours per day',
+                 y='Anxiety',
+                 trendline='ols')
+
+fig.update_layout(
+    title='Hours Spent Listening to Music vs. Anxiety',
+    title_x=0.5
+)
+
+fig.show()
