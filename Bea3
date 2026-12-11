@@ -27,3 +27,7 @@ fig.update_layout(
 )
 
 fig.show()
+
+
+
+from sklearn.linear_model import LinearRegression
