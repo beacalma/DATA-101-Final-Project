@@ -1,0 +1,56 @@
+DF_hab.shape
+DF_hab.describe()
+DF_hab.columns
+DF_hab.dtypes
+DF_hab['Stress Level '].value_counts()
+DF_hab1 = DF_hab.drop(columns=['Height(CM)', 'Weight(KG)', 'Certification Course', '10th Mark', '12th Mark'])
+DF_hab1
+#### Data Used
+
+I got my data from Kaggle, about college student behavior. The data was collected from google forms of different university students. There are nineteen variables and 235 observations. I will only be using fourteen of the nineteen variables, this includes the gender of the student, their department/field of study, the marks they obtained during college, their hobbies, daily studying time, when they prefer to study, their salary expectation, whether they like their degree or not, their willingness to pursue their degree, their social media & video usage, their travelling time, their stress level, financial situation, and if they have a part-time job or not.
+
+#### Exploratory Data Analysis
+
+Some questions to answer: How do things like travelling time, social media, hobbies, when students prefer to study, and if they have part-time jobs affect students’ college marks?
+fig = px.histogram(DF_hab,
+                    x='Travelling Time ',
+                    y='college mark',
+                  title = 'Travelling Time affecting college marks', 
+)
+
+fig.show()
+fig = px.histogram(DF_hab,
+                    x='social medai & video',
+                    y='college mark',
+                  title = 'Social media & video affecting college marks', 
+)
+
+fig.show()
+fig = px.histogram(DF_hab,
+                    x='hobbies',
+                    y='college mark',
+                  title = 'Hobbies affecting college marks', 
+)
+
+fig.show()
+fig = px.histogram(DF_hab,
+                    x='prefer to study in',
+                    y='college mark',
+                  title = 'Study time affecting college marks', 
+)
+
+fig.show()
+fig = px.histogram(DF_hab,
+                    x='part-time job',
+                    y='college mark',
+                  title = 'A part-time job affecting college marks', 
+)
+
+fig.show()
+fig = px.histogram(DF_hab,
+                    x='Stress Level ',
+                    y='college mark',
+                  title = 'Stress Levels affecting college marks', 
+)
+
+fig.show()
