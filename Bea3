@@ -31,3 +31,8 @@ fig.show()
 
 
 from sklearn.linear_model import LinearRegression
+
+
+DF_genre_model = pd.get_dummies(DF_genre, columns=['Fav genre'], dtype=float)
+
+DF_genre_model
