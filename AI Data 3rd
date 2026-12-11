@@ -1,47 +1,61 @@
-DF_AI= pd.read_csv("AI students.csv")
-DF_AI
-df_ug = DF_AI[DF_AI['StudentLevel'] == 'Undergraduate']
+DF_AI = pd.read_csv('ai_student_impact_dataset.csv')
+df_ug = DF_AI[DF_AI['Year_of_Study'] != 'Graduate'].copy()
 
-DF_plot = df_ug.groupby(['Discipline', 'FinalOutcome']).size().reset_index(name='count')
+df_ug['AI_Hours'] = pd.cut(df_ug['Weekly_GenAI_Hours'],
+                           bins=[-0.1, 5, 10, 20, 41],
+                           labels=['0-5 hrs', '5-10 hrs', '10-20 hrs', '20+ hrs'])
+df_ug['High'] = (df_ug['Burnout_Risk_Level'] == 'High') * 100
 
-my_categories = ['Biology', 'Business', 'Computer Science', 'Engineering',
-                 'History', 'Math', 'Psychology']
-outcome_order = ['Assignment Completed', 'Idea Drafted', 'Confused', 'Gave Up']   # top to bottom
+DF_plot = (df_ug.groupby(['Year_of_Study', 'Major_Category', 'AI_Hours'], observed=True)
+                .agg(pct_high=('High', 'mean'), n=('High', 'size'))
+                .reset_index())
+DF_plot['pct_high'] = DF_plot['pct_high'].round(0)
+DF_plot['label'] = DF_plot['pct_high'].astype(int).astype(str) + '%'
 
-fig = px.bar(DF_plot, y='FinalOutcome', x='count',
-             color='FinalOutcome',
-             pattern_shape='FinalOutcome',
-             facet_col='Discipline',
-             facet_col_wrap=4,
-             category_orders={'Discipline': my_categories, 'FinalOutcome': outcome_order},
-             color_discrete_map={'Assignment Completed': '#2c7bb6',
-                                 'Idea Drafted': '#abd9e9',
-                                 'Confused': '#bdbdbd',
-                                 'Gave Up': '#d7191c'},
-             pattern_shape_map={'Assignment Completed': '',
-                                'Idea Drafted': '/',
-                                'Confused': '.',
-                                'Gave Up': 'x'},
-             text='count')
+years = ['Freshman', 'Sophomore', 'Junior', 'Senior']
+majors = ['Arts', 'Business', 'Humanities', 'Medical', 'STEM']
+hours = ['0-5 hrs', '5-10 hrs', '10-20 hrs', '20+ hrs']
 
-fig.for_each_annotation(lambda a: a.update(text=a.text.split("=")[1]))
+fig = px.bar(DF_plot, x='AI_Hours', y='pct_high',
+             color='AI_Hours',
+             facet_col='Major_Category',
+             facet_row='Year_of_Study',
+             category_orders={'Year_of_Study': years,
+                              'Major_Category': majors,
+                              'AI_Hours': hours},
+             color_discrete_map={'0-5 hrs': '#abd9e9', '5-10 hrs': '#74add1',
+                                 '10-20 hrs': '#f46d43', '20+ hrs': '#d7191c'},
+             labels={'AI_Hours': 'Weekly GenAI hours', 'pct_high': '% at High burnout risk'},
+             text='label',
+             hover_data={'n': True})
 
-fig.update_yaxes(autorange='reversed')
+# Clear panel headers
+fig.for_each_annotation(lambda a: a.update(
+    text=('Major: ' if a.text.startswith('Major_Category') else 'Year: ') + a.text.split('=')[1]))
 
-fig.update_layout(title='How did the AI session end for each major? (Undergraduates)',
-                  xaxis_title="",
-                  yaxis_title="",
-                  template='ggplot2',
-                  autosize=False,
-                  width=1100,
-                  height=700,
-                  showlegend=False,
-                  margin=dict(b=100),
-                  annotations=list(fig.layout.annotations) + [dict(
-                      text='Source: AI_students.csv. Counts of undergraduate sessions by major.',
-                      xref='paper', yref='paper', x=0, y=-0.15,
-                      showarrow=False, xanchor='left',
-                      font=dict(size=11, color='grey'))])
+# Axis labels on every panel
+fig.update_yaxes(range=[0, 125], tickvals=[0, 25, 50, 75, 100],
+                 ticksuffix='%', showticklabels=True, title_text='')
+fig.update_xaxes(showticklabels=True, tickangle=0, tickfont=dict(size=9), title_text='')
 
-fig.update_traces(textposition='outside')
+# Shared axis titles
+fig.add_annotation(text='Weekly GenAI hours', xref='paper', yref='paper',
+                   x=0.5, y=-0.07, showarrow=False, font=dict(size=14))
+fig.add_annotation(text='% of students at High burnout risk', xref='paper', yref='paper',
+                   x=-0.06, y=0.5, showarrow=False, textangle=-90, font=dict(size=14))
+
+fig.update_layout(
+    title=dict(text='Share of undergraduates at HIGH burnout risk, by weekly GenAI hours, year of study, and major',
+               font=dict(size=18)),
+    template='ggplot2', autosize=False, width=1400, height=1100,
+    showlegend=True,
+    legend=dict(title='Weekly GenAI hours', orientation='h', x=0.5, xanchor='center', y=-0.12),
+    margin=dict(t=90, b=170, l=90, r=60))
+
+fig.add_annotation(text='Source: ai_student_impact_dataset.csv (undergraduates only; Freshman-Senior). '
+                        'Each bar = % of students in that group with High burnout risk.',
+                   xref='paper', yref='paper', x=0, y=-0.17, showarrow=False,
+                   xanchor='left', font=dict(size=11, color='grey'))
+
+fig.update_traces(textposition='outside', cliponaxis=False, textfont=dict(size=10))
 fig.show()
