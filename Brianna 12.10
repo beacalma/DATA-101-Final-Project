@@ -11,8 +11,8 @@ I got my data from Kaggle, about college student behavior. The data was collecte
 
 #### Exploratory Data Analysis
 
-Some questions to answer: How do things like travelling time, social media, hobbies, when students prefer to study, and if they have part-time jobs affect students’ college marks?
-fig = px.histogram(DF_hab,
+Some questions to answer: How do things like travelling time, daily studying time, and if they have part-time jobs affect students’ college marks?
+fig = px.histogram(DF_hab1,
                     x='Travelling Time ',
                     category_orders= {'Travelling Time ' : ['0 - 30 minutes','30 - 60 minutes','1 - 1.30 hour','1.30 - 2 hour','2 - 2.30 hour','2.30 - 3 hour','more than 3 hour']},
                     y='college mark',
@@ -20,38 +20,105 @@ fig = px.histogram(DF_hab,
 )
 
 fig.show()
-fig = px.histogram(DF_hab,
+fig = px.histogram(DF_hab1,
                     x='social medai & video',
                     y='college mark',
                   title = 'Social media & video affecting college marks', 
 )
 
 fig.show()
-fig = px.histogram(DF_hab,
+fig = px.histogram(DF_hab1,
                     x='hobbies',
                     y='college mark',
                   title = 'Hobbies affecting college marks', 
 )
 
 fig.show()
-fig = px.histogram(DF_hab,
+fig = px.histogram(DF_hab1,
                     x='prefer to study in',
                     y='college mark',
                   title = 'Study time affecting college marks', 
 )
 
 fig.show()
-fig = px.histogram(DF_hab,
+fig = px.histogram(DF_hab1,
                     x='part-time job',
                     y='college mark',
                   title = 'A part-time job affecting college marks', 
 )
 
 fig.show()
-fig = px.histogram(DF_hab,
+fig = px.histogram(DF_hab1,
                     x='Stress Level ',
                     y='college mark',
                   title = 'Stress Levels affecting college marks', 
 )
 
 fig.show()
+
+fig = px.histogram(DF_hab1,
+                    x='college mark',
+                   category_orders= {'Stress Level ' : ['Awful','Bad','Good','fabulous']},
+                   color= 'Stress Level ',
+                   color_discrete_map= {'fabulous':'lightskyblue',
+                                           'Good':'dodgerblue',
+                                           'Bad':'blue',
+                                           'Awful':'darkblue'}
+)
+
+fig.update_layout(template="ggplot2",
+                  title='Stress Levels affecting College Marks',
+                  title_x=0.5,
+                  xaxis_title="College Mark")
+
+fig.show()
+
+Starting off in our data set, we see that stress levels are mostly between bad and good with a few outliers feeling fabulous and awful. We see that stress can be spread apart all students no matter the their performance level.
+
+
+fig = px.scatter(DF_hab1,
+                    x='college mark',
+                    y='daily studing time',
+                   category_orders= {'daily studing time' : ['0 - 30 minute','30 - 60 minute','1 - 2 Hour','2 - 3 hour','3 - 4 hour','More Than 4 hour'],'Stress Level ' : ['Awful','Bad','Good','fabulous']},
+                   color= 'Stress Level ',
+                   color_discrete_map= {'fabulous':'lightskyblue',
+                                           'Good':'dodgerblue',
+                                           'Bad':'blue',
+                                           'Awful':'darkblue'}
+                  )
+
+fig.update_traces(marker=dict(size=10, opacity=0.8))
+
+fig.update_layout(template="ggplot2",
+                  title='Daily Studying Time affecting college marks',
+                  title_x=0.5,
+                  yaxis_title='Daily Studying Time',
+                  xaxis_title="College Mark")
+
+fig.show()
+
+fig = px.scatter(DF_hab1,
+                    x='college mark',
+                    y='Travelling Time ',
+                   color='Stress Level ',
+                   color_discrete_map= {'fabulous':'lightskyblue',
+                                           'Good':'dodgerblue',
+                                           'Bad':'blue',
+                                           'Awful':'darkblue'},
+                   category_orders= {'Travelling Time ' : ['0 - 30 minutes','30 - 60 minutes','1 - 1.30 hour','1.30 - 2 hour','2 - 2.30 hour','2.30 - 3 hour','more than 3 hour'],'Stress Level ' : ['Awful','Bad','Good','fabulous']}
+)
+
+fig.update_traces(marker=dict(size=10, opacity=0.8))
+
+fig.update_layout(template="ggplot2",
+                  title='Travelling Time affecting college marks',
+                  title_x=0.5,
+                  yaxis_title='Travelling Time',
+                  xaxis_title="College Mark")
+
+fig.show()
+
+We can see from these two graphs that travelling time and daily studying time share similar results. 
+While we can see there are more students who have a rather short commute, almost all students have a wide range of scores compared to their travel time.
+The same goes for daily studying time, contrary to popular belief there were still many who received good marks over 70.
+
