@@ -61,56 +61,52 @@ fig.update_traces(textposition='outside', cliponaxis=False, textfont=dict(size=1
 fig.show()
 
 #Question 2(Do students with high exam anxiety also end up at high burnout risk, and does that link get stronger with heavier AI use?)
-#Exam anxiety predicts burnout only for heavy AI users
 DF_AI = pd.read_csv('ai_student_impact_dataset.csv')
-DF_AI['AI_Hours'] = pd.cut(DF_AI['Weekly_GenAI_Hours'],
+
+# Undergraduates only (no separate flag, so drop Graduate)
+df_ug = DF_AI[DF_AI['Year_of_Study'] != 'Graduate'].copy()
+
+# Bucket weekly GenAI hours
+df_ug['AI_Hours'] = pd.cut(df_ug['Weekly_GenAI_Hours'],
                            bins=[-0.1, 5, 10, 20, 41],
                            labels=['0-5 hrs', '5-10 hrs', '10-20 hrs', '20+ hrs'])
 
-hours = ['0-5 hrs', '5-10 hrs', '10-20 hrs', '20+ hrs']
-burnout_order = ['High', 'Medium', 'Low']      # High at the bottom
+DF_plot = (df_ug.groupby(['AI_Hours', 'Burnout_Risk_Level'], observed=True)
+                .size().reset_index(name='count'))
 
-g = (DF_AI.groupby(['AI_Hours', 'Anxiety_Level_During_Exams', 'Burnout_Risk_Level'], observed=True)
-          .size().reset_index(name='count'))
-g['total'] = g.groupby(['AI_Hours', 'Anxiety_Level_During_Exams'], observed=True)['count'].transform('sum')
-g['pct'] = g['count'] / g['total'] * 100
-g['label'] = ''
-hi = g['Burnout_Risk_Level'] == 'High'
-g.loc[hi, 'label'] = (g.loc[hi, 'pct'].round(0).astype(int).astype(str)
-                      + g.loc[hi, 'total'].lt(100).map({True: '*', False: ''}))
+# Percent within each AI-hours group so panels are comparable
+DF_plot['pct'] = (DF_plot['count'] /
+                  DF_plot.groupby('AI_Hours', observed=True)['count'].transform('sum') * 100).round(1)
+DF_plot['label'] = DF_plot['pct'].astype(str) + '%'
 
-fig = px.bar(g, x='Anxiety_Level_During_Exams', y='pct',
+my_categories = ['0-5 hrs', '5-10 hrs', '10-20 hrs', '20+ hrs']
+outcome_order = ['Low', 'Medium', 'High']   # top to bottom
+
+fig = px.bar(DF_plot, y='Burnout_Risk_Level', x='pct',
              color='Burnout_Risk_Level',
+             pattern_shape='Burnout_Risk_Level',
              facet_col='AI_Hours',
-             category_orders={'AI_Hours': hours, 'Burnout_Risk_Level': burnout_order},
-             color_discrete_map={'High': '#c0392b', 'Medium': '#f0c987', 'Low': '#d9e6ef'},
-             text='label',
-             hover_data={'count': True, 'total': True},
-             labels={'Anxiety_Level_During_Exams': '', 'pct': '', 'Burnout_Risk_Level': 'Burnout risk'})
+             facet_col_wrap=4,
+             category_orders={'AI_Hours': my_categories,
+                              'Burnout_Risk_Level': outcome_order},
+             color_discrete_map={'Low': '#2c7bb6',
+                                 'Medium': '#abd9e9',
+                                 'High': '#d7191c'},
+             pattern_shape_map={'Low': '', 'Medium': '/', 'High': 'x'},
+             text='label')
 
-fig.for_each_annotation(lambda a: a.update(text='<b>' + a.text.split('=')[1] + ' / week</b>',
-                                           font=dict(size=14)))
-fig.update_traces(textposition='inside', insidetextanchor='start',
-                  textfont=dict(color='white', size=11), marker_line_width=0)
-fig.update_xaxes(dtick=1, range=[0.4, 10.6], tickfont=dict(size=11), showgrid=False)
-fig.update_yaxes(range=[0, 100], tickvals=[0, 25, 50, 75, 100], ticksuffix='%',
-                 gridcolor='#e6e6e6', showline=False)
+fig.for_each_annotation(lambda a: a.update(text=a.text.split("=")[1]))
+fig.update_yaxes(autorange='reversed')
+fig.update_xaxes(range=[0, 100])
 
-fig.update_layout(
-    barmode='stack', bargap=0.12, plot_bgcolor='white', paper_bgcolor='white',
-    font=dict(family='Arial', size=12, color='#333'),
-    width=1400, height=560,
-    title=dict(text='<b>Exam anxiety predicts burnout only for heavy AI users</b><br>'
-                    '<span style="font-size:14px;color:#666">Share of students at each burnout level, by exam anxiety score and weekly GenAI hours. '
-                    'Numbers in the red bars = % at High burnout risk.</span>',
-               x=0.01, xanchor='left', y=0.96),
-    legend=dict(title='Burnout risk', orientation='h', x=0.01, y=-0.22, traceorder='reversed'),
-    margin=dict(t=120, b=130, l=70, r=30))
+fig.update_layout(title='Burnout risk by weekly GenAI use (Undergraduates)',
+                  xaxis_title="", yaxis_title="",
+                  template='ggplot2', autosize=False,
+                  width=1100, height=500, showlegend=False,
+                  margin=dict(b=100),
+                  annotations=list(fig.layout.annotations))
 
-fig.add_annotation(text='Exam anxiety score (1 = low, 10 = high)', xref='paper', yref='paper',
-                   x=0.5, y=-0.13, showarrow=False, font=dict(size=14))
-fig.add_annotation(text='% of students', xref='paper', yref='paper', x=-0.05, y=0.5,
-                   showarrow=False, textangle=-90, font=dict(size=14))
+fig.update_traces(textposition='outside')
 fig.show()
 
 #Question 3 (Does heavy AI use come with a GPA change?)
