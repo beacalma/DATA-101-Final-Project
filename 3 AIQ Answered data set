@@ -112,3 +112,31 @@ fig.add_annotation(text='Exam anxiety score (1 = low, 10 = high)', xref='paper',
 fig.add_annotation(text='% of students', xref='paper', yref='paper', x=-0.05, y=0.5,
                    showarrow=False, textangle=-90, font=dict(size=14))
 fig.show()
+
+#Question 3 (Does heavy AI use come with a GPA change?)
+
+df = pd.read_csv('ai_student_impact_dataset.csv')
+
+# 2. Mark students whose GPA went DOWN (100 = dropped, 0 = did not)
+df['GPA_Dropped'] = (df['Post_Semester_GPA'] < df['Pre_Semester_GPA']) * 100
+
+# 3. Group weekly AI hours into 4 groups
+df['AI_Hours'] = pd.cut(df['Weekly_GenAI_Hours'],
+                        bins=[0, 5, 10, 20, 40],
+                        labels=['0-5 hrs', '5-10 hrs', '10-20 hrs', '20+ hrs'],
+                        include_lowest=True)
+
+# 4. The average of the 0/100 column = % of students whose GPA dropped
+pct = df.groupby('AI_Hours', observed=True)['GPA_Dropped'].mean().round(1).reset_index()
+print(pct)
+
+# 5. Make the bar chart (with colors)
+colors = {'0-5 hrs': '#abd9e9', '5-10 hrs': '#74add1', '10-20 hrs': '#f46d43', '20+ hrs': '#d7191c'}
+
+fig = px.bar(pct, x='AI_Hours', y='GPA_Dropped', text='GPA_Dropped',
+             color='AI_Hours', color_discrete_map=colors,
+             title='% of students whose GPA dropped, by weekly AI use',
+             labels={'AI_Hours': 'Weekly GenAI hours', 'GPA_Dropped': '% whose GPA dropped'})
+fig.update_traces(texttemplate='%{text}%', textposition='outside')
+fig.update_layout(template='plotly_white', yaxis_range=[0, 30], showlegend=False)
+fig.show()
