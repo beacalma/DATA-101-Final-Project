@@ -12,6 +12,8 @@ I got my data from Kaggle, about college student behavior. The data was collecte
 #### Exploratory Data Analysis
 
 Some questions to answer: How do things like travelling time, daily studying time, and if they have part-time jobs affect students’ college marks?
+How can daily responsibilities affect college students mental health and performance?
+
 fig = px.histogram(DF_hab1,
                     x='Travelling Time ',
                     category_orders= {'Travelling Time ' : ['0 - 30 minutes','30 - 60 minutes','1 - 1.30 hour','1.30 - 2 hour','2 - 2.30 hour','2.30 - 3 hour','more than 3 hour']},
