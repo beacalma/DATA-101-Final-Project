@@ -21,12 +21,17 @@ fig = px.histogram(DF_hab1,
                   title = 'Travelling Time affecting college marks', 
 )
 
+Right off the bat, we noticed that there is a pattern between a lower travelling time and higher marks. 
+
 fig.show()
 fig = px.histogram(DF_hab1,
                     x='social medai & video',
                     y='college mark',
+                    category_orders= {'social medai & video' : ['0 Minute','1 - 30 Minute','30 - 60 Minute','1 - 1.30 hour','1.30 - 2 hour','More than 2 hour']},
                   title = 'Social media & video affecting college marks', 
 )
+
+Social media was out of order, so I had to use category orders to make sure their timing made sense. We can see a high level of college marks during the middle of the graph, showing most college students are either using social media between 1 minute to an hour and a half or those who use that amount of social media get high scores.
 
 fig.show()
 fig = px.histogram(DF_hab1,
@@ -35,12 +40,16 @@ fig = px.histogram(DF_hab1,
                   title = 'Hobbies affecting college marks', 
 )
 
+There is not really an obvious correlation, but cinema and sports are the most common hobbies among total college marks.
+
 fig.show()
 fig = px.histogram(DF_hab1,
                     x='prefer to study in',
                     y='college mark',
                   title = 'Study time affecting college marks', 
 )
+
+Among the times that students study we see that most students study anytime.
 
 fig.show()
 fig = px.histogram(DF_hab1,
@@ -49,12 +58,16 @@ fig = px.histogram(DF_hab1,
                   title = 'A part-time job affecting college marks', 
 )
 
+We see that those who do not have a part-time job have the higher college marks, however that could be due to the data set having mostly students who do not have a part-time job with little data of students who do have one.
+
 fig.show()
 fig = px.histogram(DF_hab1,
                     x='Stress Level ',
                     y='college mark',
                   title = 'Stress Levels affecting college marks', 
 )
+
+Stress level we can see has the highest amount of good with the bad level at second, however to get a clearer look we need to use category orders to change the order from worst to best.
 
 fig.show()
 
