@@ -136,3 +136,19 @@ fig = px.bar(pct, x='AI_Hours', y='GPA_Dropped', text='GPA_Dropped',
 fig.update_traces(texttemplate='%{text}%', textposition='outside')
 fig.update_layout(template='plotly_white', yaxis_range=[0, 30], showlegend=False)
 fig.show()
+
+#SIMPLE QUESTIONS
+#1How many students are there by major?
+fig = px.histogram(DF_AI, x='Major_Category', category_orders={'Major_Category': majors},
+                   color_discrete_sequence=['#2c7bb6'], text_auto=True, title='Students by major')
+fig.update_layout(template='ggplot2', xaxis_title='Major', yaxis_title='Number of students',
+                  width=800, height=420)
+fig.show()
+
+#2 How many students are there in each year?
+fig = px.histogram(DF_AI, x='Year_of_Study', category_orders={'Year_of_Study': years},
+                   color_discrete_sequence=['#2c7bb6'], text_auto=True, title='Students by year of study')
+fig.update_layout(template='ggplot2', xaxis_title='Year of study', yaxis_title='Number of students',
+                  width=800, height=420)
+fig.show()
+
